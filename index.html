@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tanvi Kansara — MCA | AI/ML | ISRO Intern</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #050810;
+    --surface: #0c1120;
+    --card: #111827;
+    --border: #1e2d4a;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --gold: #fbbf24;
+    --blue: #38bdf8;
+    --green: #4ade80;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); overflow-x: hidden; }
+
+  #stars-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(5,8,16,0.75); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(249,115,22,0.15);
+    animation: fadeDown 0.8s ease forwards;
+  }
+  .nav-logo { font-family: var(--font-mono); font-size: 0.95rem; color: var(--accent); letter-spacing: 0.12em; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.3s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  #hero {
+    position: relative; z-index: 1; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 6rem 2rem 4rem;
+  }
+  .hero-inner { max-width: 860px; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.4);
+    color: var(--accent); font-family: var(--font-mono); font-size: 0.72rem;
+    letter-spacing: 0.12em; padding: 0.4rem 1.1rem; border-radius: 999px;
+    margin-bottom: 1.8rem; opacity: 0; animation: fadeUp 0.7s 0.3s ease forwards;
+  }
+  .badge-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+
+  .hero-name {
+    font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 800; line-height: 1.0; letter-spacing: -0.02em;
+    opacity: 0; animation: fadeUp 0.8s 0.55s ease forwards;
+  }
+  .hero-name span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero-title {
+    font-family: var(--font-mono); font-size: clamp(0.75rem, 2vw, 0.95rem);
+    color: var(--blue); letter-spacing: 0.16em; text-transform: uppercase;
+    margin: 1.2rem 0 1.6rem; opacity: 0; animation: fadeUp 0.8s 0.75s ease forwards;
+  }
+
+  .hero-desc {
+    font-size: 1.05rem; font-weight: 300; color: var(--muted); line-height: 1.85;
+    max-width: 580px; margin: 0 auto 2.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.95s ease forwards;
+  }
+  .hero-desc strong { color: var(--text); font-weight: 500; }
+
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    background: var(--accent); color: #fff; font-family: var(--font-display);
+    font-weight: 700; font-size: 0.95rem; padding: 0.85rem 2.2rem; border-radius: 8px;
+    text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;
+    opacity: 0; animation: fadeUp 0.8s 1.1s ease forwards;
+    box-shadow: 0 0 30px rgba(249,115,22,0.4);
+  }
+  .hero-cta:hover { transform: translateY(-3px); box-shadow: 0 0 55px rgba(249,115,22,0.65); }
+
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    opacity: 0; animation: fadeUp 1s 1.8s ease forwards;
+  }
+  .scroll-hint span { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
+  .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--accent), transparent); animation: scrollLine 2s 2s infinite; }
+
+  /* SECTION COMMONS */
+  section { position: relative; z-index: 1; padding: 6rem 4rem; max-width: 1100px; margin: 0 auto; }
+  .section-label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.25em; color: var(--accent); text-transform: uppercase; margin-bottom: 0.6rem; }
+  .section-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; }
+  .section-divider { width: 50px; height: 3px; background: var(--accent); border-radius: 2px; margin-bottom: 3rem; }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .about-text p { font-size: 0.97rem; font-weight: 300; color: #94a3b8; line-height: 1.9; margin-bottom: 1.2rem; }
+  .about-text strong { color: var(--text); font-weight: 500; }
+
+  .info-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.1rem 1.4rem; display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 0.9rem; transition: border-color 0.3s, transform 0.3s;
+  }
+  .info-card:hover { border-color: var(--accent); transform: translateX(6px); }
+  .info-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(249,115,22,0.12); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .info-label { font-family: var(--font-mono); font-size: 0.63rem; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.2rem; }
+  .info-value { font-weight: 500; font-size: 0.9rem; }
+
+  /* ISRO BANNER */
+  .isro-banner {
+    background: linear-gradient(135deg, rgba(56,189,248,0.07) 0%, rgba(249,115,22,0.07) 100%);
+    border: 1px solid rgba(56,189,248,0.25); border-radius: 16px; padding: 1.6rem 1.8rem;
+    display: flex; align-items: flex-start; gap: 1.2rem; margin: 2.5rem 0;
+    position: relative; overflow: hidden;
+  }
+  .isro-banner::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 15% 50%, rgba(56,189,248,0.06) 0%, transparent 60%);
+  }
+  .isro-rocket { font-size: 2.2rem; flex-shrink: 0; margin-top: 0.2rem; }
+  .isro-text h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 0.5rem; }
+  .isro-text p { font-size: 0.86rem; color: var(--muted); line-height: 1.7; }
+  .isro-tag { margin-left: auto; flex-shrink: 0; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); color: var(--blue); font-family: var(--font-mono); font-size: 0.65rem; padding: 0.3rem 0.7rem; border-radius: 6px; letter-spacing: 0.08em; white-space: nowrap; }
+
+  /* SKILLS */
+  .skills-grid { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.5rem; }
+  .skill-tag {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    font-family: var(--font-mono); font-size: 0.75rem; padding: 0.42rem 0.9rem;
+    border-radius: 8px; letter-spacing: 0.04em; transition: border-color 0.2s, color 0.2s, transform 0.2s; cursor: default;
+  }
+  .skill-tag:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  /* CERTIFICATIONS */
+  .cert-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .cert-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.2rem 1.4rem; transition: border-color 0.3s, transform 0.3s;
+  }
+  .cert-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .cert-icon { font-size: 1.6rem; margin-bottom: 0.6rem; }
+  .cert-name { font-weight: 600; font-size: 0.88rem; line-height: 1.4; margin-bottom: 0.3rem; }
+  .cert-org { font-family: var(--font-mono); font-size: 0.65rem; color: var(--gold); letter-spacing: 0.08em; }
+
+  /* PROJECTS */
+  .project-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    overflow: hidden; transition: border-color 0.3s, transform 0.4s, box-shadow 0.4s; margin-bottom: 2.5rem;
+  }
+  .project-card:hover { border-color: var(--accent); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(249,115,22,0.14); }
+
+  /* HomeBasket Visual */
+  .project-visual {
+    width: 100%; height: 290px;
+    background: linear-gradient(135deg, #0f1f12 0%, #1a2f1a 50%, #0d1f0d 100%);
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .hb-mockup {
+    width: 370px; background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    transform: perspective(800px) rotateX(3deg) rotateY(-5deg);
+    animation: floatCard 4s ease-in-out infinite;
+  }
+  .hb-topbar { background: #16a34a; padding: 0.7rem 1.1rem; display: flex; align-items: center; justify-content: space-between; }
+  .hb-logo { font-family: var(--font-display); font-size: 0.95rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 0.35rem; }
+  .hb-search { background: rgba(255,255,255,0.2); border-radius: 20px; padding: 0.28rem 0.7rem; color: rgba(255,255,255,0.85); font-size: 0.65rem; }
+  .hb-body { background: #f0fdf4; padding: 0.75rem; }
+  .hb-banner { background: linear-gradient(90deg, #15803d, #22c55e); border-radius: 8px; padding: 0.55rem 0.9rem; color: #fff; font-size: 0.62rem; font-weight: 600; margin-bottom: 0.6rem; }
+  .hb-banner span { opacity: 0.8; font-weight: 400; }
+  .hb-cats { display: flex; gap: 0.35rem; margin-bottom: 0.65rem; }
+  .hb-cat { background: #fff; border: 1px solid #dcfce7; border-radius: 7px; padding: 0.25rem 0.45rem; font-size: 0.58rem; color: #15803d; font-weight: 600; white-space: nowrap; }
+  .hb-products { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+  .hb-product { background: #fff; border-radius: 7px; padding: 0.4rem; text-align: center; border: 1px solid #dcfce7; }
+  .hb-product-icon { font-size: 1rem; }
+  .hb-product-name { font-size: 0.52rem; color: #374151; font-weight: 500; margin-top: 0.15rem; }
+  .hb-product-price { font-size: 0.52rem; color: #16a34a; font-weight: 700; }
+  .float-item { position: absolute; font-size: 1.9rem; animation: floatAround 6s ease-in-out infinite; opacity: 0.55; }
+  .float-item:nth-child(1) { top: 14%; left: 7%; animation-delay: 0s; }
+  .float-item:nth-child(2) { top: 62%; left: 5%; animation-delay: 1.2s; }
+  .float-item:nth-child(3) { top: 18%; right: 7%; animation-delay: 0.5s; }
+  .float-item:nth-child(4) { top: 65%; right: 8%; animation-delay: 1.8s; }
+  .float-item:nth-child(5) { bottom: 9%; left: 50%; animation-delay: 2.5s; }
+  .hb-cart-badge { position: absolute; top: 1.1rem; right: 1.1rem; background: var(--accent); color: #fff; font-family: var(--font-mono); font-size: 0.68rem; padding: 0.38rem 0.75rem; border-radius: 999px; font-weight: 700; animation: cartBounce 2s 1s ease-in-out infinite; }
+
+  /* Seismic Visual */
+  .seismic-visual {
+    width: 100%; height: 290px;
+    background: linear-gradient(135deg, #020b18 0%, #041525 50%, #020b18 100%);
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .seismic-panel {
+    width: 420px; background: #061628; border-radius: 14px; padding: 1.2rem;
+    border: 1px solid rgba(56,189,248,0.25);
+    box-shadow: 0 0 40px rgba(56,189,248,0.12), 0 20px 60px rgba(0,0,0,0.6);
+    animation: floatCard 5s ease-in-out infinite;
+  }
+  .sp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; }
+  .sp-title { font-family: var(--font-mono); font-size: 0.65rem; color: var(--blue); letter-spacing: 0.1em; }
+  .sp-live { display: flex; align-items: center; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.58rem; color: #4ade80; }
+  .sp-live-dot { width: 5px; height: 5px; background: #4ade80; border-radius: 50%; animation: pulse 1.5s infinite; }
+  .sp-waveform { width: 100%; height: 60px; position: relative; overflow: hidden; margin-bottom: 0.8rem; }
+  .sp-waveform svg { width: 100%; height: 100%; }
+  .wave-line { stroke: var(--blue); stroke-width: 1.5; fill: none; animation: waveDraw 3s linear infinite; }
+  .wave-line2 { stroke: rgba(249,115,22,0.6); stroke-width: 1; fill: none; animation: waveDraw 3s 1.5s linear infinite; }
+  .sp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .sp-stat { background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.15); border-radius: 7px; padding: 0.5rem 0.6rem; }
+  .sp-stat-label { font-family: var(--font-mono); font-size: 0.5rem; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 0.2rem; }
+  .sp-stat-val { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--blue); }
+  .sp-models { display: flex; gap: 0.4rem; margin-top: 0.7rem; }
+  .sp-model { flex: 1; background: rgba(249,115,22,0.08); border: 1px solid rgba(249,115,22,0.2); border-radius: 7px; padding: 0.4rem 0.5rem; text-align: center; }
+  .sp-model-name { font-family: var(--font-mono); font-size: 0.58rem; color: var(--accent); margin-bottom: 0.15rem; }
+  .sp-model-acc { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: var(--text); }
+  .orbit-dot { position: absolute; width: 6px; height: 6px; background: var(--blue); border-radius: 50%; opacity: 0.6; animation: orbit 8s linear infinite; }
+  .orbit-dot:nth-child(2) { width: 4px; height: 4px; background: var(--accent); animation-delay: -4s; animation-duration: 12s; }
+
+  /* Project body */
+  .project-body { padding: 2rem 2.5rem; }
+  .project-meta { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
+  .project-number { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); letter-spacing: 0.1em; }
+  .project-stack { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .stack-tag { background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.25); color: var(--accent2); font-size: 0.66rem; font-family: var(--font-mono); padding: 0.2rem 0.5rem; border-radius: 5px; }
+  .stack-tag-blue { background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25); color: var(--blue); font-size: 0.66rem; font-family: var(--font-mono); padding: 0.2rem 0.5rem; border-radius: 5px; }
+  .project-name { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; margin-bottom: 0.6rem; }
+  .project-name span { color: var(--accent); }
+  .project-name-blue span { color: var(--blue); }
+  .project-desc { font-size: 0.95rem; color: #94a3b8; line-height: 1.8; font-weight: 300; margin-bottom: 1.5rem; }
+  .feature-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.65rem; margin-bottom: 1.8rem; }
+  .feature-item { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.86rem; color: #94a3b8; }
+  .feature-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; margin-top: 0.42rem; flex-shrink: 0; }
+  .feature-dot-blue { width: 6px; height: 6px; background: var(--blue); border-radius: 50%; margin-top: 0.42rem; flex-shrink: 0; }
+
+  /* ACHIEVEMENTS */
+  .achievement-row { display: flex; align-items: center; gap: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.4rem; margin-bottom: 0.8rem; transition: border-color 0.3s; }
+  .achievement-row:hover { border-color: var(--gold); }
+  .ach-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .ach-text { font-size: 0.9rem; color: var(--text); font-weight: 400; }
+  .ach-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* CONTACT */
+  #contact { text-align: center; }
+  .contact-wrapper { background: linear-gradient(135deg, rgba(249,115,22,0.06) 0%, rgba(56,189,248,0.06) 100%); border: 1px solid var(--border); border-radius: 24px; padding: 4rem 3rem; position: relative; overflow: hidden; }
+  .contact-wrapper::before { content: ''; position: absolute; top: -50%; left: 50%; transform: translateX(-50%); width: 400px; height: 400px; background: radial-gradient(circle, rgba(249,115,22,0.07) 0%, transparent 65%); pointer-events: none; }
+  .contact-lead { font-family: var(--font-display); font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; margin-bottom: 1rem; }
+  .contact-lead span { background: linear-gradient(135deg, var(--accent), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .contact-sub { color: var(--muted); font-size: 0.97rem; font-weight: 300; margin-bottom: 2.5rem; max-width: 500px; margin-left: auto; margin-right: auto; line-height: 1.75; }
+  .contact-info { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; }
+  .contact-pill { display: flex; align-items: center; gap: 0.6rem; background: var(--card); border: 1px solid var(--border); padding: 0.65rem 1.3rem; border-radius: 10px; font-family: var(--font-mono); font-size: 0.78rem; color: var(--text); transition: border-color 0.2s, color 0.2s; text-decoration: none; }
+  .contact-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  footer { position: relative; z-index: 1; text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+  @keyframes scrollLine { 0% { opacity: 0; transform: scaleY(0); transform-origin: top; } 50% { opacity: 1; transform: scaleY(1); transform-origin: top; } 100% { opacity: 0; transform: scaleY(1); transform-origin: bottom; } }
+  @keyframes floatCard { 0%, 100% { transform: perspective(800px) rotateX(3deg) rotateY(-5deg) translateY(0); } 50% { transform: perspective(800px) rotateX(3deg) rotateY(-5deg) translateY(-10px); } }
+  @keyframes floatAround { 0%, 100% { transform: translateY(0) rotate(0deg); } 33% { transform: translateY(-10px) rotate(7deg); } 66% { transform: translateY(7px) rotate(-5deg); } }
+  @keyframes cartBounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+  @keyframes waveDraw { 0% { stroke-dashoffset: 1000; } 100% { stroke-dashoffset: 0; } }
+  @keyframes orbit { 0% { transform: translate(-50%, -50%) rotate(0deg) translateX(120px) rotate(0deg); left: 50%; top: 50%; } 100% { transform: translate(-50%, -50%) rotate(360deg) translateX(120px) rotate(-360deg); left: 50%; top: 50%; } }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.22s; }
+  .reveal-delay-3 { transition-delay: 0.36s; }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .feature-list { grid-template-columns: 1fr; }
+    .cert-grid { grid-template-columns: 1fr; }
+    .hb-mockup { width: 300px; }
+    .seismic-panel { width: 310px; }
+    .hb-products { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"> Tanvi | Tech </div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#certifications">Certs</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Open to Full-Time Opportunities
+    </div>
+    <h1 class="hero-name">
+      Hi, I'm<br/>
+      <span>Tanvi Kansara</span>
+    </h1>
+    <p class="hero-title">MCA  &nbsp;·&nbsp; AI/ML Researcher &nbsp;·&nbsp; ISRO Intern &nbsp;·&nbsp; Full-Stack Developer</p>
+    <p class="hero-desc">
+      I build <strong>full-stack web applications and have a strong interest in AI/ML.</strong> I developed a web platform for a grocery store, handling both frontend and backend functionality. I’ve also worked on a signal processing project, where I explored data analysis and model-based approaches. I enjoy solving practical problems and turning ideas into working solutions.
+    </p>
+    <a href="#projects" class="hero-cta">↓ &nbsp; Explore My Work</a>
+  </div>
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+    <div class="section-label">01 / About</div>
+    <h2 class="section-title reveal">Who I Am</h2>
+    <div class="section-divider reveal reveal-delay-1"></div>
+  
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>
+          I'm a <strong>Master of Computer Applications (MCA) student</strong> with specialization in AI / ML at Ganpat University.
+        </p>
+        <p>
+          As an <strong>AI/ML Research Intern at ISRO Space Applications Centre, Ahmedabad</strong>, I worked on one of the most exciting datasets in recent space exploration — lunar seismic data from the <strong>Chandrayaan-3 mission</strong>. I designed signal processing pipelines and trained deep learning models for moonquake classification.
+        </p>
+        <p>
+          Beyond research, I've built real-world web applications, earned a <strong>Microsoft Azure AI-900 certification</strong>, and competed at national-level chess tournaments. I'm driven, detail-oriented, and ready to contribute from day one.
+        </p>
+  
+        <div class="isro-banner reveal reveal-delay-2">
+          <div class="isro-rocket">🛰️</div>
+          <div class="isro-text">
+            <h3>AI/ML Research Intern — ISRO SAC, Ahmedabad</h3>
+            <p>Designed end-to-end ML pipelines for lunar seismic data analysis from Chandrayaan-3. Applied CNN & LSTM models for moonquake classification and anomaly detection. Performed spectral analysis (PSD/ASD) for frequency-domain feature extraction. Oct 2025 – Mar 2026.</p>
+          </div>
+          <div class="isro-tag">ISRO SAC</div>
+        </div>
+      </div>
+  
+      <div class="reveal reveal-delay-1">
+        <div class="info-card">
+          <div class="info-icon">🎓</div>
+          <div>
+            <div class="info-label">Education</div>
+            <div class="info-value">MCA — Ganpat University (May,2026)</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">🛰️</div>
+          <div>
+            <div class="info-label">Research Internship</div>
+            <div class="info-value">AI/ML Intern — ISRO Space Applications Centre</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">💻</div>
+          <div>
+            <div class="info-label">Projects</div>
+            <div class="info-value">2 Full Projects — AI/ML + Full-Stack</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">📍</div>
+          <div>
+            <div class="info-label">Location</div>
+            <div class="info-value">Ahmedabad, Gujarat &nbsp;·&nbsp; Open to Remote</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">✅</div>
+          <div>
+            <div class="info-label">Status</div>
+            <div class="info-value">Actively seeking full-time roles</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">02 / Skills</div>
+  <h2 class="section-title reveal">Tech Stack</h2>
+  <div class="section-divider reveal reveal-delay-1"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;">
+    <div class="reveal reveal-delay-1">
+      <p style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.15em;color:var(--gold);margin-bottom:0.8rem;text-transform:uppercase;">AI / Machine Learning</p>
+      <div class="skills-grid">
+        <span class="skill-tag">Deep Learning</span>
+        <span class="skill-tag">CNN</span>
+        <span class="skill-tag">LSTM</span>
+        <span class="skill-tag">Signal Processing</span>
+        <span class="skill-tag">Spectral Analysis</span>
+        <span class="skill-tag">Data Visualization</span>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <p style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.15em;color:var(--accent);margin-bottom:0.8rem;text-transform:uppercase;">Programming</p>
+      <div class="skills-grid">
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">Java</span>
+        <span class="skill-tag">HTML5</span>
+        <span class="skill-tag">CSS3</span>
+        <span class="skill-tag">Bootstrap</span>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <p style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.15em;color:var(--blue);margin-bottom:0.8rem;text-transform:uppercase;">Backend & Databases</p>
+      <div class="skills-grid">
+        <span class="skill-tag">Django</span>
+        <span class="skill-tag">SQL</span>
+        <span class="skill-tag">SQLite</span>
+        <span class="skill-tag">Firebase</span>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <p style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.15em;color:#a78bfa;margin-bottom:0.8rem;text-transform:uppercase;">Tools & Cloud</p>
+      <div class="skills-grid">
+        <span class="skill-tag">GitHub</span>
+        <span class="skill-tag">VS Code</span>
+        <span class="skill-tag">Microsoft Azure</span>
+        <span class="skill-tag">Matplotlib</span>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-1" style="grid-column: span 2;">
+      <p style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.15em;color:var(--green);margin-bottom:0.8rem;text-transform:uppercase;">Soft Skills</p>
+      <div class="skills-grid">
+        <span class="skill-tag">Leadership</span>
+        <span class="skill-tag">Communication</span>
+        <span class="skill-tag">Problem Solving</span>
+        <span class="skill-tag">Team Collaboration</span>
+        <span class="skill-tag">Bias for Action</span>
+        <span class="skill-tag">Punctuality</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">03 / Projects</div>
+  <h2 class="section-title reveal">What I've Built</h2>
+  <div class="section-divider reveal reveal-delay-1"></div>
+
+  <!-- PROJECT 1: ISRO Seismic -->
+  <div class="project-card reveal">
+    <div class="seismic-visual">
+      <span class="orbit-dot"></span>
+      <span class="orbit-dot"></span>
+      <div class="seismic-panel">
+        <div class="sp-header">
+          <div class="sp-title">CHANDRAYAAN-3 // SEISMIC ANALYSIS</div>
+          <div class="sp-live"><span class="sp-live-dot"></span>PROCESSING</div>
+        </div>
+        <div class="sp-waveform">
+          <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+            <polyline class="wave-line" stroke-dasharray="1000" stroke-dashoffset="1000"
+              points="0,30 20,30 30,10 40,50 50,20 60,40 70,15 80,45 90,30 110,30 120,8 130,52 140,25 150,42 160,18 170,38 180,30 200,30 210,12 220,48 230,22 240,40 250,16 260,44 270,30 290,30 300,10 310,50 320,28 330,38 340,20 350,45 360,30 380,30 400,30"/>
+            <polyline class="wave-line2" stroke-dasharray="1000" stroke-dashoffset="1000"
+              points="0,35 25,35 35,20 45,48 55,28 65,44 75,22 85,42 95,35 115,35 125,18 135,52 145,30 155,46 165,24 175,40 185,35 205,35 215,15 225,50 235,26 245,44 255,20 265,46 275,35 295,35 305,12 315,48 325,30 335,42 345,22 355,48 365,35 385,35 400,35"/>
+          </svg>
+        </div>
+        <div class="sp-stats">
+          <div class="sp-stat">
+            <div class="sp-stat-label">MISSION</div>
+            <div class="sp-stat-val">CH-3</div>
+          </div>
+          <div class="sp-stat">
+            <div class="sp-stat-label">ANALYSIS</div>
+            <div class="sp-stat-val">PSD/ASD</div>
+          </div>
+          <div class="sp-stat">
+            <div class="sp-stat-label">EVENTS</div>
+            <div class="sp-stat-val">MQKE</div>
+          </div>
+        </div>
+        <div class="sp-models">
+          <div class="sp-model">
+            <div class="sp-model-name">CNN MODEL</div>
+            <div class="sp-model-acc">Classification</div>
+          </div>
+          <div class="sp-model">
+            <div class="sp-model-name">LSTM MODEL</div>
+            <div class="sp-model-acc">Anomaly Det.</div>
+          </div>
+          <div class="sp-model">
+            <div class="sp-model-name">PIPELINE</div>
+            <div class="sp-model-acc">End-to-End</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-body">
+      <div class="project-meta">
+        <span class="project-number">PROJECT_01</span>
+        <div class="project-stack">
+          <span class="stack-tag-blue">AI / ML Research</span>
+          <span class="stack-tag-blue">ISRO SAC</span>
+          <span class="stack-tag-blue">Signal Processing</span>
+        </div>
+      </div>
+      <h3 class="project-name project-name-blue">Signal Processing — <span>Chandrayaan-3 Lunar Seismic Data</span></h3>
+      <p class="project-desc">
+        Designed and implemented a complete AI/ML pipeline for analysing lunar seismic data from ISRO's Chandrayaan-3 mission. The project involved signal preprocessing, spectral analysis, and training deep learning models to classify moonquake events and detect anomalies in time-series data — real science with real mission data.
+      </p>
+      <div class="feature-list">
+        <div class="feature-item"><span class="feature-dot-blue"></span>End-to-end signal preprocessing pipeline (demeaning, 3-sigma despiking, step-noise correction)</div>
+        <div class="feature-item"><span class="feature-dot-blue"></span>PSD & ASD spectral analysis for frequency-domain feature extraction</div>
+        <div class="feature-item"><span class="feature-dot-blue"></span>CNN model for moonquake event classification</div>
+        <div class="feature-item"><span class="feature-dot-blue"></span>LSTM model for time-series anomaly detection</div>
+        <div class="feature-item"><span class="feature-dot-blue"></span>Sampling integrity validation & multi-sensor correlation</div>
+        <div class="feature-item"><span class="feature-dot-blue"></span>High-accuracy results on real NASA/ISRO mission data</div>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <span class="stack-tag-blue">Python</span>
+        <span class="stack-tag-blue">Deep Learning</span>
+        <span class="stack-tag-blue">CNN</span>
+        <span class="stack-tag-blue">LSTM</span>
+        <span class="stack-tag-blue">Matplotlib</span>
+        <span class="stack-tag-blue">NumPy / SciPy</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT 2: HomeBasket -->
+  <div class="project-card reveal reveal-delay-2">
+    <div class="project-visual">
+      <span class="float-item">🥦</span>
+      <span class="float-item">🍅</span>
+      <span class="float-item">🛒</span>
+      <span class="float-item">🥕</span>
+      <span class="float-item">🍎</span>
+      <div class="hb-mockup">
+        <div class="hb-topbar">
+          <div class="hb-logo">🛒 HomeBasket</div>
+          <div class="hb-search">🔍 Search groceries...</div>
+        </div>
+        <div class="hb-body">
+          <div class="hb-banner">Fresh Deals 🌿 <span>Up to 40% off on vegetables</span></div>
+          <div class="hb-cats">
+            <span class="hb-cat">🥦 Veggies</span>
+            <span class="hb-cat">🥛 Dairy</span>
+            <span class="hb-cat">🍞 Bakery</span>
+            <span class="hb-cat">🥩 Meat</span>
+          </div>
+          <div class="hb-products">
+            <div class="hb-product"><div class="hb-product-icon">🍅</div><div class="hb-product-name">Tomato</div><div class="hb-product-price">₹25/kg</div></div>
+            <div class="hb-product"><div class="hb-product-icon">🥛</div><div class="hb-product-name">Milk</div><div class="hb-product-price">₹54/L</div></div>
+            <div class="hb-product"><div class="hb-product-icon">🥕</div><div class="hb-product-name">Carrot</div><div class="hb-product-price">₹38/kg</div></div>
+            <div class="hb-product"><div class="hb-product-icon">🍌</div><div class="hb-product-name">Banana</div><div class="hb-product-price">₹32/dz</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="hb-cart-badge">🛒 Added!</div>
+    </div>
+
+    <div class="project-body">
+      <div class="project-meta">
+        <span class="project-number">PROJECT_02</span>
+        <div class="project-stack">
+          <span class="stack-tag">Full-Stack</span>
+          <span class="stack-tag">E-Commerce</span>
+          <span class="stack-tag">Web App</span>
+        </div>
+      </div>
+      <h3 class="project-name"><span>HomeBasket</span> — Online Grocery Mart</h3>
+      <p class="project-desc">
+        A complete full-stack e-commerce platform enabling users to browse, order, and purchase groceries online. Built with Python-Django on the backend and Firebase for real-time database operations. Includes a full admin dashboard with live stock monitoring, automated billing, and sales analytics — a production-ready system from scratch.
+      </p>
+      <div class="feature-list">
+        <div class="feature-item"><span class="feature-dot"></span>Secure user & admin authentication (Firebase)</div>
+        <div class="feature-item"><span class="feature-dot"></span>Product catalogue with category browsing</div>
+        <div class="feature-item"><span class="feature-dot"></span>Seamless cart & checkout experience</div>
+        <div class="feature-item"><span class="feature-dot"></span>Real-time stock monitoring via Firebase</div>
+        <div class="feature-item"><span class="feature-dot"></span>Admin dashboard with automated billing</div>
+        <div class="feature-item"><span class="feature-dot"></span>Sales analytics & detailed reporting</div>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <span class="stack-tag">HTML / CSS</span>
+        <span class="stack-tag">Python Django</span>
+        <span class="stack-tag">Firebase</span>
+        <span class="stack-tag">Bootstrap</span>
+        <span class="stack-tag">SQLite</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="section-label">04 / Certifications</div>
+  <h2 class="section-title reveal">Credentials</h2>
+  <div class="section-divider reveal reveal-delay-1"></div>
+
+  <div class="cert-grid reveal">
+    <div class="cert-card">
+      <div class="cert-icon">☁️</div>
+      <div class="cert-name">Azure AI Fundamentals (AI-900)</div>
+      <div class="cert-org">Microsoft</div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🐍</div>
+      <div class="cert-name">Programming Fundamentals Using Python</div>
+      <div class="cert-org">Online Certification</div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">📊</div>
+      <div class="cert-name">Data Visualization with Python & Matplotlib 3</div>
+      <div class="cert-org">Online Certification</div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🔬</div>
+      <div class="cert-name">Introduction to Data Science</div>
+      <div class="cert-org">Cisco Networking Academy</div>
+    </div>
+  </div>
+
+  <!-- Achievements -->
+  <div style="margin-top:3rem;">
+    <p style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:1.5rem;" class="reveal">Achievements</p>
+    <div class="achievement-row reveal reveal-delay-1">
+      <div class="ach-icon">♟️</div>
+      <div>
+        <div class="ach-text">Winner — Girls Inter-College Chess Tournament</div>
+        <div class="ach-sub">2025</div>
+      </div>
+    </div>
+    <div class="achievement-row reveal reveal-delay-2">
+      <div class="ach-icon">🏅</div>
+      <div>
+        <div class="ach-text">Participant — National Level Talent Search Examination</div>
+        <div class="ach-sub">2016 & 2017</div>
+      </div>
+    </div>
+    <div class="achievement-row reveal reveal-delay-3">
+      <div class="ach-icon">🏊</div>
+      <div>
+        <div class="ach-text">Participant — KHELE GUJARAT State-Level Summer Coaching Camp (Swimming)</div>
+        <div class="ach-sub">State Level</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-wrapper reveal">
+    <div class="section-label" style="text-align:center;">05 / Contact</div>
+    <h2 class="contact-lead">Let's Build Something<br/><span>Together.</span></h2>
+    <p class="contact-sub">
+      I'm actively looking for full-time roles in AI/ML, data science, or full-stack development. ISRO research experience + strong development skills — ready to contribute from day one.
+    </p>
+    <div class="contact-info">
+      <a href="mailto:tanvikansara2909@gmail.com" class="contact-pill">✉️ &nbsp;tanvikansara2909@gmail.com</a>
+      <a href="https://www.linkedin.com/in/tanvi-kansara-508124354?trk=contact-info" class="contact-pill" target="_blank">🔗 &nbsp;LinkedIn</a>
+      <a href="https://github.com/TanveeKansara" class="contact-pill" target="_blank">💻 &nbsp;GitHub</a>
+      <a href="tel:+919316002833" class="contact-pill">📞 &nbsp;+91 93160 02833</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Tanvi Kansara &nbsp;·&nbsp; MCA Candidate &nbsp;·&nbsp; AI/ML Researcher &nbsp;·&nbsp; ISRO SAC Intern &nbsp;·&nbsp; Ahmedabad, Gujarat &nbsp;//&nbsp; 2026</p>
+</footer>
+
+<script>
+// STAR FIELD
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 200; i++) {
+    stars.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*1.3+0.2, alpha: Math.random()*0.6+0.2, speed: Math.random()*0.012+0.004, dir: Math.random()>0.5?1:-1 });
+  }
+}
+function drawStars() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s => {
+    s.alpha += s.speed*s.dir;
+    if(s.alpha>=0.85||s.alpha<=0.1) s.dir*=-1;
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(226,232,240,${s.alpha})`; ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+resize(); initStars(); drawStars();
+window.addEventListener('resize',()=>{ resize(); initStars(); });
+
+// SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+reveals.forEach(el => observer.observe(el));
+
+// SEISMIC WAVE ANIMATION — restart dashoffset loop
+function animateWaves() {
+  const lines = document.querySelectorAll('.wave-line, .wave-line2');
+  lines.forEach(l => {
+    l.style.strokeDasharray = '1000';
+    l.style.strokeDashoffset = '1000';
+    l.style.animation = 'none';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        l.style.animation = '';
+      });
+    });
+  });
+}
+animateWaves();
+setInterval(animateWaves, 3200);
+</script>
+</body>
+</html>
